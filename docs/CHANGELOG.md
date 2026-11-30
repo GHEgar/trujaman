@@ -5,6 +5,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+## [0.2.0] - 2026-11-30
+
+### Agregado
+
+- «Corregir ortografía» en el menú: un área grande para pegar un párrafo, que lista los cambios y
+  ofrece **Aplicar** y **Copiar corregido**. Revisa hasta 5000 caracteres con un presupuesto de 10 s y
+  avisa si la revisión quedó parcial.
+- Modo `spell` del demonio: corrige sin traducir y devuelve el texto corregido.
+
+### Cambiado
+
+- Seleccionar texto dentro del menú ya no dispara la traducción automática.
+
 ## [0.1.1] - 2026-11-30
 
 ### Cambiado

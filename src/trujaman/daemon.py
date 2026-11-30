@@ -4,10 +4,23 @@ from typing import Any, TextIO
 
 from trujaman.detect import detect
 from trujaman.engine import Translator
-from trujaman.spelling import spelling
+from trujaman.spelling import correct, spelling
+
+
+def check(message: dict[str, Any]) -> dict[str, Any]:
+    result = correct(message["text"])
+    return {
+        "id": message["id"],
+        "mode": "spell",
+        "spell": result.lines,
+        "fixed": result.fixed,
+        "complete": result.complete,
+    }
 
 
 def handle(message: dict[str, Any], translator: Translator) -> dict[str, Any]:
+    if message.get("mode") == "spell":
+        return check(message)
     source, target = detect(message["text"], message.get("source", "auto"))
     reply: dict[str, Any] = {"id": message["id"], "from": source, "to": target}
     try:

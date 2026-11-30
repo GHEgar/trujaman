@@ -41,3 +41,11 @@ def test_serve_speaks_json_lines() -> None:
     lines = stdout.getvalue().splitlines()
     assert len(lines) == 1
     assert json.loads(lines[0])["id"] == 1
+
+
+def test_spell_mode_returns_the_corrected_text_without_translating() -> None:
+    reply = handle({"id": 3, "mode": "spell", "text": "yo quiero ablar"}, BrokenTranslator())
+    assert reply["fixed"] == "yo quiero hablar"
+    assert reply["mode"] == "spell"
+    assert reply["complete"] is True
+    assert "error" not in reply

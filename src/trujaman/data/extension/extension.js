@@ -7,6 +7,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Popup} from './popup.js';
 import {Indicator} from './indicator.js';
 
+const SPELL_MAX = 5000;
+
 export default class Trujaman extends Extension {
     enable() {
         this._id = 0;
@@ -18,13 +20,14 @@ export default class Trujaman extends Extension {
         this._indicator = new Indicator(this._settings, {
             path: this.path,
             openPrefs: () => this.openPreferences(),
-            translate: text => this._send(text, true),
+            translate: text => this._send(text, 'menu'),
+            check: text => this._send(text, 'spell'),
         });
         Main.panel.addToStatusArea(this.uuid, this._indicator);
         this._startDaemon();
         this._selection = global.display.get_selection();
         this._ownerId = this._selection.connect('owner-changed', (_s, type) => {
-            if (type === Meta.SelectionType.SELECTION_PRIMARY)
+            if (type === Meta.SelectionType.SELECTION_PRIMARY && !this._indicator.menu.isOpen)
                 this._schedule();
         });
     }
@@ -121,18 +124,23 @@ export default class Trujaman extends Extension {
             return;
         this._last = t;
         this._showPopup('…', '', true);
-        this._send(t, false);
+        this._send(t, 'popup');
     }
 
-    _send(text, fromMenu) {
+    _send(text, origin) {
         if (!this._stdin)
             return;
+        if (origin === 'spell' && text.length > SPELL_MAX) {
+            this._indicator.showSpelling({error: `Máximo ${SPELL_MAX} caracteres`});
+            return;
+        }
         this._id++;
         this._query = text;
-        this._fromMenu = fromMenu;
+        this._origin = origin;
         const msg = JSON.stringify({
             id: this._id,
             text,
+            mode: origin === 'spell' ? 'spell' : 'translate',
             source: this._settings.get_string('source-lang'),
             spell: this._settings.get_boolean('spellcheck'),
         }) + '\n';
@@ -140,18 +148,27 @@ export default class Trujaman extends Extension {
             this._stdin.write_all(new TextEncoder().encode(msg), null);
         } catch (e) {
             this._stdin = null;
-            const text = 'El motor se detuvo: cierra sesión o ejecuta «trujaman install»';
-            if (fromMenu)
-                this._indicator.showTranslation({error: text});
-            else
-                this._showPopup(text);
+            this._fail('El motor se detuvo: cierra sesión o ejecuta «trujaman install»');
         }
+    }
+
+    _fail(error) {
+        if (this._origin === 'spell')
+            this._indicator.showSpelling({error});
+        else if (this._origin === 'menu')
+            this._indicator.showTranslation({error});
+        else
+            this._showPopup(error);
     }
 
     _reply(msg) {
         if (msg.id !== this._id)
             return;
-        if (this._fromMenu)
+        if (this._origin === 'spell') {
+            this._indicator.showSpelling(msg);
+            return;
+        }
+        if (this._origin === 'menu')
             this._indicator.showTranslation(msg);
         else
             this._showPopup(msg.out ?? msg.error ?? '', (msg.spell ?? []).join('\n'));

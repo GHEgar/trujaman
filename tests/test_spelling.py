@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 import pytest
 
-from trujaman.spelling import spelling
+from trujaman.spelling import correct, spelling
 
 
 def test_valid_spanish_has_no_findings() -> None:
@@ -46,3 +46,28 @@ def test_very_long_words_are_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("trujaman.spelling.suggestions", recorder(calls))
     spelling("q" * 25)
     assert calls == []
+
+
+def test_correct_applies_every_fix_and_keeps_the_rest() -> None:
+    result = correct("Yo quiero ablar con la jente. La jente es buena.\nOtra linea")
+    assert result.fixed == "Yo quiero hablar con la gente. La gente es buena.\nOtra linea"
+    assert result.complete
+    assert len(result.lines) == 2
+
+
+def test_correct_keeps_the_case_of_the_original() -> None:
+    assert correct("Ablar y ABLAR").fixed == "Hablar y HABLAR"
+
+
+def test_correct_reports_when_the_budget_ran_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    ticks = iter(range(1000))
+    monkeypatch.setattr("trujaman.spelling.monotonic", lambda: next(ticks) * 6.0)
+    result = correct("ablar jente kasa mundoo")
+    assert not result.complete
+
+
+def test_correct_leaves_valid_text_alone() -> None:
+    text = "Yo quiero hablar con la gente."
+    result = correct(text)
+    assert result.fixed == text
+    assert result.lines == []

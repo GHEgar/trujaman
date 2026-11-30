@@ -8,7 +8,7 @@ Select text anywhere on GNOME and get an offline translation and Spanish spell c
 
 Highlight a word or a sentence in any app and a small window shows its translation next to the
 cursor. English becomes Spanish and Spanish becomes English, detected for you. Spanish selections
-also get spelling corrections. Everything runs on your machine: the models are downloaded once and
+also get spelling corrections, and the menu has a big area to proofread a whole paragraph. Everything runs on your machine: the models are downloaded once and
 no text ever leaves it. A top-bar icon keeps the last query, a quick-settings menu and a small
 translator with its own text area.
 
@@ -36,7 +36,8 @@ trujaman doctor      # checks Python, GNOME, the extension and the models
 ```
 
 Select any text with the mouse. After half a second the translation appears. Click the top-bar
-icon for the last query, switches and the **Traducir texto** box (`Ctrl+Enter` translates).
+icon for the last query, the switches, the **Traducir texto** box and the **Corregir ortografía**
+area (`Ctrl+Enter` runs either).
 
 ## How it works
 
@@ -82,6 +83,8 @@ Open them from the menu (**Ajustes…**) or with `gnome-extensions prefs trujama
   corrections show above it.
 - Language detection is a heuristic. Force the language in settings when it guesses wrong.
 - Quality is that of the small Argos models: good for words and short sentences, weaker on long text.
+- The proofreading area takes up to 5000 characters and spends at most 10 seconds on them; longer
+  texts are checked only in part, and the result says so.
 - Some apps do not update the PRIMARY selection when you select text.
 
 ## Development
