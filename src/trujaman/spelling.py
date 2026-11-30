@@ -9,6 +9,8 @@ from trujaman.paths import package_data
 MAX_LINES = 5
 MAX_OPTIONS = 3
 MIN_LENGTH = 3
+MAX_LENGTH = 20
+MAX_CHECKED = 20
 
 
 @cache
@@ -32,11 +34,13 @@ def spelling(text: str) -> list[str]:
     seen: set[str] = set()
     for index, token in enumerate(WORD.findall(text)):
         word = token.lower()
-        if len(token) < MIN_LENGTH or word in seen or hunspell().lookup(token):
+        if not MIN_LENGTH <= len(token) <= MAX_LENGTH or word in seen or hunspell().lookup(token):
             continue
         if token[0].isupper() and index > 0:
             continue
         seen.add(word)
+        if len(seen) > MAX_CHECKED:
+            break
         options = suggestions(word)
         if options:
             extra = f" ({', '.join(options[1:])})" if len(options) > 1 else ""

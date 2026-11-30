@@ -38,7 +38,6 @@ class TrujamanIndicator extends PanelMenu.Button {
         this.menu.addMenuItem(prefs);
         this._listen('changed::enabled', () => this._refreshIcon());
         this._refreshIcon();
-        this._restoreLast();
     }
 
     setLast(last) {
@@ -140,16 +139,6 @@ class TrujamanIndicator extends PanelMenu.Button {
         this._result.text = '…';
         this._result.visible = true;
         this._translate(text);
-    }
-
-    _restoreLast() {
-        try {
-            const saved = this._settings.get_string('last-query');
-            if (saved)
-                this.setLast(JSON.parse(saved));
-        } catch (e) {
-            console.error(`trujaman: ${e.message}`);
-        }
     }
 
     _addSwitch(title, key) {

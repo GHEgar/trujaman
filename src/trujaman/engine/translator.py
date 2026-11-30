@@ -1,6 +1,5 @@
 import json
 from dataclasses import dataclass
-from pathlib import Path
 
 import ctranslate2
 
@@ -23,7 +22,9 @@ class Pair:
 def load_pair(source: str, target: str) -> Pair:
     folder = pair_dir(source, target)
     if not (folder / "model" / "model.bin").is_file():
-        raise ModelMissingError(f"model {source} -> {target} is not installed")
+        raise ModelMissingError(
+            f"model {source} -> {target} is not installed; run `trujaman models --install`"
+        )
     metadata = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
     return Pair(
         ctranslate2.Translator(str(folder / "model"), device="cpu", compute_type="auto"),
@@ -65,7 +66,3 @@ class Translator:
         if pair.target_prefix and text.startswith(pair.target_prefix):
             text = text[len(pair.target_prefix) :]
         return text.strip()
-
-
-def models_present(root: Path) -> bool:
-    return root.is_dir() and any(root.iterdir())

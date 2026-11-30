@@ -28,3 +28,20 @@ jobs:
       - run: ruff format --check .
       - run: mypy
       - run: pytest
+
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - uses: actions/cache@v6
+        with:
+          path: ~/.local/share/trujaman/models
+          key: models-${{ hashFiles('src/trujaman/engine/models.py') }}
+      - run: python -m pip install -e '.[dev]'
+      - run: trujaman models --install
+      - run: pytest -m models

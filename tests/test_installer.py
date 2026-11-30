@@ -42,3 +42,20 @@ def test_fonts_are_copied(home: Path) -> None:
         "Rotulo-Lectura.ttf",
         "RotuloSans-Medium.ttf",
     ]
+
+
+def test_failed_install_keeps_the_previous_extension(
+    home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    destination = home / "gnome-shell" / "extensions" / "trujaman@egar"
+    destination.mkdir(parents=True)
+    (destination / "marker.txt").write_text("old")
+
+    def fail(folder: Path) -> None:
+        raise installer.InstallError("no glib")
+
+    monkeypatch.setattr(installer, "compile_schemas", fail)
+    with pytest.raises(installer.InstallError):
+        installer.install_extension()
+    assert (destination / "marker.txt").read_text() == "old"
+    assert not destination.with_name("trujaman@egar.new").exists()

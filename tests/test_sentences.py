@@ -15,3 +15,14 @@ def test_spanish_inverted_marks_start_a_sentence() -> None:
 
 def test_blank_line_gives_nothing() -> None:
     assert split_sentences("   ") == []
+
+
+def test_titles_do_not_end_a_sentence() -> None:
+    assert split_sentences("Dr. Smith arrived. He sat down.") == [
+        "Dr. Smith arrived.",
+        "He sat down.",
+    ]
+    assert split_sentences("La Sra. L\u00f3pez lleg\u00f3. Se sent\u00f3.") == [
+        "La Sra. L\u00f3pez lleg\u00f3.",
+        "Se sent\u00f3.",
+    ]

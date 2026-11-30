@@ -117,10 +117,10 @@ export default class Trujaman extends Extension {
         const max = this._settings.get_int('max-chars');
         if (t.length < 2 || t.length > max || !/\p{L}/u.test(t) || t === this._last)
             return;
-        if (!this._settings.get_boolean('enabled'))
+        if (!this._stdin || !this._settings.get_boolean('enabled'))
             return;
         this._last = t;
-        this._showPopup('…');
+        this._showPopup('…', '', true);
         this._send(t, false);
     }
 
@@ -136,7 +136,16 @@ export default class Trujaman extends Extension {
             source: this._settings.get_string('source-lang'),
             spell: this._settings.get_boolean('spellcheck'),
         }) + '\n';
-        this._stdin.write_all(new TextEncoder().encode(msg), null);
+        try {
+            this._stdin.write_all(new TextEncoder().encode(msg), null);
+        } catch (e) {
+            this._stdin = null;
+            const text = 'El motor se detuvo: cierra sesión o ejecuta «trujaman install»';
+            if (fromMenu)
+                this._indicator.showTranslation({error: text});
+            else
+                this._showPopup(text);
+        }
     }
 
     _reply(msg) {
@@ -148,11 +157,10 @@ export default class Trujaman extends Extension {
             this._showPopup(msg.out ?? msg.error ?? '', (msg.spell ?? []).join('\n'));
         const last = {text: this._query, from: msg.from, to: msg.to, out: msg.out, error: msg.error, spell: msg.spell};
         this._indicator.setLast(last);
-        this._settings.set_string('last-query', JSON.stringify(last));
     }
 
-    _showPopup(text, spell = '') {
+    _showPopup(text, spell = '', move = false) {
         if (this._settings.get_boolean('show-popup'))
-            this._popup.show(text, spell);
+            this._popup.show(text, spell, move);
     }
 }

@@ -26,13 +26,20 @@ def compile_schemas(folder: Path) -> None:
 
 def install_extension() -> Path:
     destination = extension_dir()
-    shutil.rmtree(destination, ignore_errors=True)
+    staged = destination.with_name(destination.name + ".new")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(package_data() / "extension", destination)
-    (destination / "daemon.json").write_text(
-        json.dumps({"python": sys.executable}) + "\n", encoding="utf-8"
-    )
-    compile_schemas(destination / "schemas")
+    shutil.rmtree(staged, ignore_errors=True)
+    try:
+        shutil.copytree(package_data() / "extension", staged)
+        (staged / "daemon.json").write_text(
+            json.dumps({"python": sys.executable}) + "\n", encoding="utf-8"
+        )
+        compile_schemas(staged / "schemas")
+    except BaseException:
+        shutil.rmtree(staged, ignore_errors=True)
+        raise
+    shutil.rmtree(destination, ignore_errors=True)
+    staged.rename(destination)
     return destination
 
 

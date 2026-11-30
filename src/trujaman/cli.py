@@ -27,8 +27,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def download_models() -> None:
+    missing = [pair for pair in PAIRS if pair not in installed_pairs()]
+    if not missing:
+        return
     index = fetch_index()
-    for source, target in PAIRS:
+    for source, target in missing:
         print(f"downloading {source} -> {target} ...")
         print(f"  {install_model(source, target, index)}")
 

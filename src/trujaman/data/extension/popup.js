@@ -12,9 +12,11 @@ export class Popup {
         this._timer = 0;
     }
 
-    show(text, spell = '') {
+    show(text, spell = '', move = false) {
         if (!this._box)
             this._build();
+        else if (move)
+            this._place();
         this._text.text = text;
         this._spell.text = spell;
         this._spell.visible = spell !== '';

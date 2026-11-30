@@ -5,6 +5,27 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+## [0.1.1] - 2026-11-30
+
+### Cambiado
+
+- La última consulta ya no se guarda en disco: vive solo en memoria mientras dura la sesión.
+- `trujaman models --install` solo descarga los pares que faltan.
+- El error de modelo ausente indica el comando para instalarlo.
+
+### Corregido
+
+- La corrección ortográfica revisa como máximo 20 palabras desconocidas y salta las de más de 20
+  letras; una selección de código ya no congela el demonio durante segundos.
+- Sin demonio, la extensión ya no deja un `…` en la ventana; si el demonio se detiene, avisa.
+- Reinstalar ya no borra la extensión que funciona si falla la compilación de los esquemas.
+- La ventana sigue al cursor cuando haces otra selección mientras está abierta.
+- Los títulos (`Dr.`, `Sra.`, `Lic.`) ya no parten una oración en dos.
+
+### Eliminado
+
+- La clave `last-query` de los ajustes y la función `models_present`.
+
 ## [0.1.0] - 2026-11-30
 
 ### Agregado

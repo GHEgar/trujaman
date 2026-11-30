@@ -1,3 +1,7 @@
+from collections.abc import Callable
+
+import pytest
+
 from trujaman.spelling import spelling
 
 
@@ -17,3 +21,26 @@ def test_capitalized_names_after_the_first_word_are_skipped() -> None:
 
 def test_each_word_is_reported_once() -> None:
     assert len(spelling("ablar ablar ablar")) == 1
+
+
+def recorder(calls: list[str]) -> Callable[[str], list[str]]:
+    def record(word: str) -> list[str]:
+        calls.append(word)
+        return []
+
+    return record
+
+
+def test_only_a_bounded_number_of_unknown_words_is_checked(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr("trujaman.spelling.suggestions", recorder(calls))
+    text = " ".join(f"qx{chr(97 + i)}zv{chr(97 + j)}k" for i in range(6) for j in range(6))
+    spelling(text)
+    assert len(calls) == 20
+
+
+def test_very_long_words_are_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr("trujaman.spelling.suggestions", recorder(calls))
+    spelling("q" * 25)
+    assert calls == []

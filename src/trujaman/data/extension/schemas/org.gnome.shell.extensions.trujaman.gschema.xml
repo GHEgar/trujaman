@@ -44,8 +44,5 @@
         <key name="show-popup" type="b">
             <default>true</default>
         </key>
-        <key name="last-query" type="s">
-            <default>''</default>
-        </key>
     </schema>
 </schemalist>
