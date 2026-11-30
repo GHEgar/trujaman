@@ -1,0 +1,8 @@
+{
+    "uuid": "trujaman@egar",
+    "name": "Trujamán",
+    "description": "Traduce offline con Argos lo que seleccionas y corrige la ortografía en español",
+    "shell-version": ["50"],
+    "settings-schema": "org.gnome.shell.extensions.trujaman",
+    "version": 1
+}

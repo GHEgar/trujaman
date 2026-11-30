@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+    <schema id="org.gnome.shell.extensions.trujaman" path="/org/gnome/shell/extensions/trujaman/">
+        <key name="delay-ms" type="i">
+            <range min="100" max="3000"/>
+            <default>500</default>
+        </key>
+        <key name="hide-ms" type="i">
+            <range min="0" max="120000"/>
+            <default>8000</default>
+        </key>
+        <key name="max-chars" type="i">
+            <range min="20" max="5000"/>
+            <default>600</default>
+        </key>
+        <key name="close-button" type="b">
+            <default>true</default>
+        </key>
+        <key name="font-family" type="s">
+            <default>'Rotulo Sans'</default>
+        </key>
+        <key name="font-size" type="i">
+            <range min="8" max="28"/>
+            <default>12</default>
+        </key>
+        <key name="popup-width" type="i">
+            <range min="200" max="900"/>
+            <default>420</default>
+        </key>
+        <key name="source-lang" type="s">
+            <choices>
+                <choice value="auto"/>
+                <choice value="es"/>
+                <choice value="en"/>
+            </choices>
+            <default>'auto'</default>
+        </key>
+        <key name="spellcheck" type="b">
+            <default>true</default>
+        </key>
+        <key name="enabled" type="b">
+            <default>true</default>
+        </key>
+        <key name="show-popup" type="b">
+            <default>true</default>
+        </key>
+        <key name="last-query" type="s">
+            <default>''</default>
+        </key>
+    </schema>
+</schemalist>

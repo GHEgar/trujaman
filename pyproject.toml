@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "trujaman"
+version = "0.1.0"
+description = "Select text anywhere on GNOME and get an offline translation and Spanish spell check."
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Edgar Villarreal" }]
+keywords = ["translation", "gnome-shell", "offline", "spellcheck", "ctranslate2"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: X11 Applications :: GTK",
+    "Intended Audience :: End Users/Desktop",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Desktop Environment :: Gnome",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+dependencies = [
+    "ctranslate2>=4,<5",
+    "sentencepiece>=0.2,<0.3",
+    "sacremoses>=0.1",
+    "subword-nmt>=0.3.8",
+    "pyspellchecker>=0.8",
+    "spylls>=0.1.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "build>=1.2",
+    "mypy>=1.10",
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+trujaman = "trujaman.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/trujaman"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "docs/CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["models: needs the en/es models installed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["ctranslate2", "sentencepiece", "sacremoses", "sacremoses.*", "subword_nmt.*", "spellchecker", "spylls.*"]
+ignore_missing_imports = true
