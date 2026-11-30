@@ -10,6 +10,7 @@ from trujaman.engine.tokenizers import Tokenizer, load_tokenizer
 BEAM_SIZE = 4
 LENGTH_PENALTY = 0.2
 BATCH_TOKENS = 1024
+PREFERRED_TYPES = ("int8", "float32")
 
 
 @dataclass
@@ -17,6 +18,11 @@ class Pair:
     translator: ctranslate2.Translator
     tokenizer: Tokenizer
     target_prefix: str
+
+
+def pick_compute_type() -> str:
+    supported = ctranslate2.get_supported_compute_types("cpu")
+    return next((kind for kind in PREFERRED_TYPES if kind in supported), "float32")
 
 
 def load_pair(source: str, target: str) -> Pair:
@@ -27,7 +33,9 @@ def load_pair(source: str, target: str) -> Pair:
         )
     metadata = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
     return Pair(
-        ctranslate2.Translator(str(folder / "model"), device="cpu", compute_type="auto"),
+        ctranslate2.Translator(
+            str(folder / "model"), device="cpu", compute_type=pick_compute_type()
+        ),
         load_tokenizer(folder, source, target),
         str(metadata.get("target_prefix", "")),
     )

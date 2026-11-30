@@ -31,12 +31,14 @@ def recorder(calls: list[str]) -> Callable[[str], list[str]]:
     return record
 
 
-def test_only_a_bounded_number_of_unknown_words_is_checked(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_work_stops_when_the_time_budget_runs_out(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[str] = []
+    ticks = iter(range(1000))
     monkeypatch.setattr("trujaman.spelling.suggestions", recorder(calls))
+    monkeypatch.setattr("trujaman.spelling.monotonic", lambda: next(ticks) * 0.4)
     text = " ".join(f"qx{chr(97 + i)}zv{chr(97 + j)}k" for i in range(6) for j in range(6))
     spelling(text)
-    assert len(calls) == 20
+    assert 1 <= len(calls) <= 3
 
 
 def test_very_long_words_are_skipped(monkeypatch: pytest.MonkeyPatch) -> None:

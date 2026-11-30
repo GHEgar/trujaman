@@ -1,5 +1,6 @@
 from functools import cache
 from itertools import islice
+from time import monotonic
 
 from spylls.hunspell import Dictionary
 
@@ -10,7 +11,7 @@ MAX_LINES = 5
 MAX_OPTIONS = 3
 MIN_LENGTH = 3
 MAX_LENGTH = 20
-MAX_CHECKED = 20
+BUDGET_SECONDS = 1.0
 
 
 @cache
@@ -32,6 +33,7 @@ def suggestions(word: str) -> list[str]:
 def spelling(text: str) -> list[str]:
     lines: list[str] = []
     seen: set[str] = set()
+    deadline = monotonic() + BUDGET_SECONDS
     for index, token in enumerate(WORD.findall(text)):
         word = token.lower()
         if not MIN_LENGTH <= len(token) <= MAX_LENGTH or word in seen or hunspell().lookup(token):
@@ -39,7 +41,7 @@ def spelling(text: str) -> list[str]:
         if token[0].isupper() and index > 0:
             continue
         seen.add(word)
-        if len(seen) > MAX_CHECKED:
+        if monotonic() > deadline:
             break
         options = suggestions(word)
         if options:

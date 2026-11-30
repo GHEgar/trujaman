@@ -15,8 +15,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Corregido
 
-- La corrección ortográfica revisa como máximo 20 palabras desconocidas y salta las de más de 20
+- La corrección ortográfica tiene un presupuesto de un segundo y salta las palabras de más de 20
   letras; una selección de código ya no congela el demonio durante segundos.
+- El motor fija el tipo de cómputo en `int8` (o `float32`). Con `auto`, algunas CPU elegían `int16` y
+  la traducción salía como basura repetida; la CI del motor lo detectó.
 - Sin demonio, la extensión ya no deja un `…` en la ventana; si el demonio se detiene, avisa.
 - Reinstalar ya no borra la extensión que funciona si falla la compilación de los esquemas.
 - La ventana sigue al cursor cuando haces otra selección mientras está abierta.
