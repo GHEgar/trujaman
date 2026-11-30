@@ -10,7 +10,8 @@ from trujaman.engine.tokenizers import Tokenizer, load_tokenizer
 BEAM_SIZE = 4
 LENGTH_PENALTY = 0.2
 BATCH_TOKENS = 1024
-PREFERRED_TYPES = ("int8", "float32")
+PROBES = {"es": "\u00bfD\u00f3nde est\u00e1 la biblioteca?", "en": "Where is the library?"}
+PROBE_LIMIT = 32
 
 
 @dataclass
@@ -20,12 +21,7 @@ class Pair:
     target_prefix: str
 
 
-def pick_compute_type() -> str:
-    supported = ctranslate2.get_supported_compute_types("cpu")
-    return next((kind for kind in PREFERRED_TYPES if kind in supported), "float32")
-
-
-def load_pair(source: str, target: str) -> Pair:
+def build_pair(source: str, target: str, compute_type: str) -> Pair:
     folder = pair_dir(source, target)
     if not (folder / "model" / "model.bin").is_file():
         raise ModelMissingError(
@@ -33,12 +29,28 @@ def load_pair(source: str, target: str) -> Pair:
         )
     metadata = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
     return Pair(
-        ctranslate2.Translator(
-            str(folder / "model"), device="cpu", compute_type=pick_compute_type()
-        ),
+        ctranslate2.Translator(str(folder / "model"), device="cpu", compute_type=compute_type),
         load_tokenizer(folder, source, target),
         str(metadata.get("target_prefix", "")),
     )
+
+
+def is_sane(pair: Pair, source: str) -> bool:
+    probe = PROBES.get(source)
+    if probe is None:
+        return True
+    result = pair.translator.translate_batch(
+        [pair.tokenizer.encode(probe)], beam_size=1, max_decoding_length=PROBE_LIMIT
+    )
+    tokens = result[0].hypotheses[0]
+    return 0 < len(tokens) < PROBE_LIMIT and len(set(tokens)) * 2 >= len(tokens)
+
+
+def load_pair(source: str, target: str) -> Pair:
+    pair = build_pair(source, target, "int8")
+    if is_sane(pair, source):
+        return pair
+    return build_pair(source, target, "float32")
 
 
 class Translator:

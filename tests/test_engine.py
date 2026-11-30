@@ -1,8 +1,6 @@
-import ctranslate2
 import pytest
 
 from trujaman.engine import Translator, installed_pairs
-from trujaman.engine.translator import pick_compute_type
 
 pytestmark = pytest.mark.models
 
@@ -28,12 +26,3 @@ def test_english_to_spanish_keeps_sentences_and_lines(translator: Translator) ->
 
 def test_empty_lines_survive(translator: Translator) -> None:
     assert translator.translate("Hello.\n\nBye.", "en", "es").count("\n") == 2
-
-
-def test_compute_type_is_never_int16(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(
-        ctranslate2, "get_supported_compute_types", lambda device: {"float32", "int16", "int8"}
-    )
-    assert pick_compute_type() == "int8"
-    monkeypatch.setattr(ctranslate2, "get_supported_compute_types", lambda device: {"int16"})
-    assert pick_compute_type() == "float32"

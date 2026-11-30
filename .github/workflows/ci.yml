@@ -44,5 +44,4 @@ jobs:
           key: models-${{ hashFiles('src/trujaman/engine/models.py') }}
       - run: python -m pip install -e '.[dev]'
       - run: trujaman models --install
-      - run: python dbg_tmp.py
       - run: pytest -m models
