@@ -1,7 +1,6 @@
 import re
-from functools import cache
 
-from spellchecker import SpellChecker
+from trujaman.lexicon import WORD, hunspell, speller
 
 SPANISH_WORDS = {
     "el",
@@ -27,13 +26,7 @@ SPANISH_WORDS = {
     "como",
     "más",
 }
-WORD = re.compile(r"[^\W\d_]+")
 ACCENTS = re.compile(r"[áéíóúñ¿¡]")
-
-
-@cache
-def speller(language: str) -> SpellChecker:
-    return SpellChecker(language=language)
 
 
 def words_of(text: str) -> list[str]:
@@ -43,6 +36,8 @@ def words_of(text: str) -> list[str]:
 def known_ratio(words: list[str], language: str) -> float:
     if not words:
         return 0.0
+    if language == "es":
+        return float(sum(bool(hunspell().lookup(word)) for word in words)) / len(words)
     return len(speller(language).known(words)) / len(words)
 
 

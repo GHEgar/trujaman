@@ -1,13 +1,9 @@
 from dataclasses import dataclass
-from functools import cache
 from itertools import islice
 from time import monotonic
 from typing import NamedTuple
 
-from spylls.hunspell import Dictionary
-
-from trujaman.detect import WORD, speller
-from trujaman.paths import package_data
+from trujaman.lexicon import WORD, hunspell, speller
 
 MAX_LINES = 5
 MAX_OPTIONS = 3
@@ -31,11 +27,6 @@ class Correction(NamedTuple):
     complete: bool
 
 
-@cache
-def hunspell() -> Dictionary:
-    return Dictionary.from_files(str(package_data() / "dict" / "es"))
-
-
 def suggestions(word: str) -> list[str]:
     frequent = speller("es")
     dictionary = hunspell()
@@ -47,7 +38,7 @@ def suggestions(word: str) -> list[str]:
     ]
 
 
-def find_fixes(text: str, budget: float, limit: int | None = None) -> tuple[list[Fix], bool]:
+def find_fixes(text: str, budget: float) -> tuple[list[Fix], bool]:
     deadline = monotonic() + budget
     options_of: dict[str, tuple[str, ...]] = {}
     fixes: list[Fix] = []
@@ -67,8 +58,6 @@ def find_fixes(text: str, budget: float, limit: int | None = None) -> tuple[list
                 options_of[word] = tuple(suggestions(word))
         if options_of[word]:
             fixes.append(Fix(match.start(), match.end(), token, options_of[word]))
-        if limit and len({fix.token.lower() for fix in fixes}) >= limit:
-            break
     return fixes, True
 
 
@@ -101,11 +90,10 @@ def apply_fixes(text: str, fixes: list[Fix]) -> str:
     return "".join(parts)
 
 
-def spelling(text: str) -> list[str]:
-    fixes, _ = find_fixes(text, BUDGET_SECONDS, MAX_LINES)
-    return [describe(fix) for fix in unique(fixes)][:MAX_LINES]
-
-
-def correct(text: str) -> Correction:
-    fixes, complete = find_fixes(text, LONG_BUDGET_SECONDS)
+def correct(text: str, budget: float = LONG_BUDGET_SECONDS) -> Correction:
+    fixes, complete = find_fixes(text, budget)
     return Correction([describe(fix) for fix in unique(fixes)], apply_fixes(text, fixes), complete)
+
+
+def spelling(text: str) -> list[str]:
+    return correct(text, BUDGET_SECONDS).lines[:MAX_LINES]

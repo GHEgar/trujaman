@@ -49,3 +49,22 @@ def test_spell_mode_returns_the_corrected_text_without_translating() -> None:
     assert reply["mode"] == "spell"
     assert reply["complete"] is True
     assert "error" not in reply
+
+
+def test_spanish_is_translated_after_its_typos_are_fixed() -> None:
+    message: dict[str, Any] = {"id": 4, "text": "yo quiero ablar con la jente", "spell": True}
+    reply = handle(message, FakeTranslator())
+    assert reply["out"] == "es>en:yo quiero hablar con la gente"
+    assert reply["spell"]
+
+
+def test_without_spellcheck_the_text_is_translated_as_typed() -> None:
+    message: dict[str, Any] = {"id": 5, "text": "yo quiero ablar", "spell": False}
+    assert handle(message, FakeTranslator())["out"] == "es>en:yo quiero ablar"
+
+
+def test_english_text_is_never_corrected() -> None:
+    message: dict[str, Any] = {"id": 6, "text": "the quik brown fox", "spell": True}
+    reply = handle(message, FakeTranslator())
+    assert reply["out"] == "en>es:the quik brown fox"
+    assert "spell" not in reply

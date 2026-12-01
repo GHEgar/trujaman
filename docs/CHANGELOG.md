@@ -5,6 +5,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+## [0.3.0] - 2026-12-01
+
+### Cambiado
+
+- El texto en español se traduce después de aplicar la mejor corrección ortográfica; las
+  correcciones siguen apareciendo sobre la traducción. Con el interruptor de ortografía apagado se
+  traduce tal cual.
+- La detección de idioma usa el diccionario Hunspell del español, que conoce las conjugaciones; frases
+  cortas como «yo quiero ablar» ya no se toman por inglés.
+- El menú muestra el idioma de origen elegido en el título («Idioma de origen: Automático»), para notar
+  cuando quedó forzado.
+
 ## [0.2.0] - 2026-11-30
 
 ### Agregado

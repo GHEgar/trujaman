@@ -220,6 +220,8 @@ class TrujamanIndicator extends PanelMenu.Button {
             const current = this._settings.get_string('source-lang');
             for (const [value, item] of items)
                 item.setOrnament(value === current ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE);
+            const [, label] = SOURCES.find(([value]) => value === current) ?? SOURCES[0];
+            submenu.label.text = `Idioma de origen: ${label}`;
         };
         this._listen('changed::source-lang', refresh);
         refresh();

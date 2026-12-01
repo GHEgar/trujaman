@@ -4,7 +4,7 @@ from typing import Any, TextIO
 
 from trujaman.detect import detect
 from trujaman.engine import Translator
-from trujaman.spelling import correct, spelling
+from trujaman.spelling import BUDGET_SECONDS, MAX_LINES, correct
 
 
 def check(message: dict[str, Any]) -> dict[str, Any]:
@@ -21,14 +21,17 @@ def check(message: dict[str, Any]) -> dict[str, Any]:
 def handle(message: dict[str, Any], translator: Translator) -> dict[str, Any]:
     if message.get("mode") == "spell":
         return check(message)
-    source, target = detect(message["text"], message.get("source", "auto"))
+    text = message["text"]
+    source, target = detect(text, message.get("source", "auto"))
     reply: dict[str, Any] = {"id": message["id"], "from": source, "to": target}
+    if source == "es" and message.get("spell"):
+        result = correct(text, BUDGET_SECONDS)
+        reply["spell"] = result.lines[:MAX_LINES]
+        text = result.fixed
     try:
-        reply["out"] = translator.translate(message["text"], source, target)
+        reply["out"] = translator.translate(text, source, target)
     except (RuntimeError, ValueError, OSError) as error:
         reply["error"] = str(error)
-    if source == "es" and message.get("spell"):
-        reply["spell"] = spelling(message["text"])
     return reply
 
 

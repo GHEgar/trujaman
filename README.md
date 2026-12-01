@@ -79,8 +79,9 @@ Open them from the menu (**Ajustes…**) or with `gnome-extensions prefs trujama
 ## Known limitations
 
 - Only English and Spanish, and GNOME Shell 50.
-- A sentence full of typos is translated as typed, so the translation can be nonsense. The
-  corrections show above it.
+- Spanish text is translated after the best spelling suggestion is applied, which can pick the wrong
+  word; the corrections show above the translation so you can see what changed. Turn off the
+  spelling switch to translate exactly what you typed.
 - Language detection is a heuristic. Force the language in settings when it guesses wrong.
 - Quality is that of the small Argos models: good for words and short sentences, weaker on long text.
 - The proofreading area takes up to 5000 characters and spends at most 10 seconds on them; longer
