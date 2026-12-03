@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+## [0.6.0] - 2026-12-03
+
 ### Agregado
 
 - **Palabras difíciles**: cada palabra o frase corta (hasta tres palabras) que traduces al seleccionar
