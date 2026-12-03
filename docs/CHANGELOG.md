@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Agregado
+
+- «Guía rápida de inglés» en el menú: orden de adjetivos (OSASCOMP), orden de la oración
+  (S V O M P T), sustantivo + sustantivo, preguntas y adverbios de frecuencia, con ejemplos.
+
 ## [0.3.0] - 2026-12-01
 
 ### Cambiado

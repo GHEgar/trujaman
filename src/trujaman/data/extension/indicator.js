@@ -4,6 +4,7 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {buildGuide} from './guide.js';
 
 const SOURCES = [
     ['auto', 'Automático'],
@@ -29,6 +30,7 @@ class TrujamanIndicator extends PanelMenu.Button {
         this._buildLast();
         this._buildTranslator();
         this._buildSpeller();
+        buildGuide(this.menu);
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._addSwitch('Traducir al seleccionar', 'enabled');
         this._addSwitch('Ventana junto al cursor', 'show-popup');
