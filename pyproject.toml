@@ -32,6 +32,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+syntax = ["spacy>=3.8,<4"]
 dev = [
     "build>=1.2",
     "mypy>=1.10",

@@ -8,6 +8,7 @@ import {Popup} from './popup.js';
 import {Indicator} from './indicator.js';
 
 const SPELL_MAX = 5000;
+const MODES = {'spell': 'spell', 'syntax': 'syntax', 'menu-syntax': 'syntax'};
 
 export default class Trujaman extends Extension {
     enable() {
@@ -15,13 +16,14 @@ export default class Trujaman extends Extension {
         this._last = '';
         this._timer = 0;
         this._settings = this.getSettings();
-        this._popup = new Popup(this._settings, this.path);
+        this._popup = new Popup(this._settings, this.path, text => this._send(text, 'syntax'));
         this._cancel = new Gio.Cancellable();
         this._indicator = new Indicator(this._settings, {
             path: this.path,
             openPrefs: () => this.openPreferences(),
             translate: text => this._send(text, 'menu'),
             check: text => this._send(text, 'spell'),
+            parse: text => this._send(text, 'menu-syntax'),
         });
         Main.panel.addToStatusArea(this.uuid, this._indicator);
         this._startDaemon();
@@ -140,7 +142,7 @@ export default class Trujaman extends Extension {
         const msg = JSON.stringify({
             id: this._id,
             text,
-            mode: origin === 'spell' ? 'spell' : 'translate',
+            mode: MODES[origin] ?? 'translate',
             source: this._settings.get_string('source-lang'),
             spell: this._settings.get_boolean('spellcheck'),
         }) + '\n';
@@ -155,6 +157,10 @@ export default class Trujaman extends Extension {
     _fail(error) {
         if (this._origin === 'spell')
             this._indicator.showSpelling({error});
+        else if (this._origin === 'syntax')
+            this._popup.showSyntax({error});
+        else if (this._origin === 'menu-syntax')
+            this._indicator.showSyntax({error});
         else if (this._origin === 'menu')
             this._indicator.showTranslation({error});
         else
@@ -168,16 +174,24 @@ export default class Trujaman extends Extension {
             this._indicator.showSpelling(msg);
             return;
         }
+        if (this._origin === 'syntax') {
+            this._popup.showSyntax(msg);
+            return;
+        }
+        if (this._origin === 'menu-syntax') {
+            this._indicator.showSyntax(msg);
+            return;
+        }
         if (this._origin === 'menu')
             this._indicator.showTranslation(msg);
         else
-            this._showPopup(msg.out ?? msg.error ?? '', (msg.spell ?? []).join('\n'));
+            this._showPopup(msg.out ?? msg.error ?? '', (msg.spell ?? []).join('\n'), false, msg.from === 'en' ? this._query : '');
         const last = {text: this._query, from: msg.from, to: msg.to, out: msg.out, error: msg.error, spell: msg.spell};
         this._indicator.setLast(last);
     }
 
-    _showPopup(text, spell = '', move = false) {
+    _showPopup(text, spell = '', move = false, query = '') {
         if (this._settings.get_boolean('show-popup'))
-            this._popup.show(text, spell, move);
+            this._popup.show(text, spell, move, query);
     }
 }

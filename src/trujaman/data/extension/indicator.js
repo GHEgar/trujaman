@@ -5,6 +5,7 @@ import St from 'gi://St';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {buildGuide} from './guide.js';
+import {syntaxMarkup} from './syntax-view.js';
 
 const SOURCES = [
     ['auto', 'Automático'],
@@ -15,12 +16,13 @@ const DIM = 'color: rgba(255,255,255,0.6); font-size: 9pt;';
 
 export const Indicator = GObject.registerClass(
 class TrujamanIndicator extends PanelMenu.Button {
-    _init(settings, {path, openPrefs, translate, check}) {
+    _init(settings, {path, openPrefs, translate, check, parse}) {
         super._init(0.0, 'Trujamán');
         this._settings = settings;
         this._path = path;
         this._translate = translate;
         this._check = check;
+        this._parse = parse;
         this._signals = [];
         this._icon = new St.Icon({
             gicon: this._tesela('translate'),
@@ -55,7 +57,13 @@ class TrujamanIndicator extends PanelMenu.Button {
 
     showTranslation(msg) {
         const spell = (msg.spell ?? []).join('\n');
+        this._translation.result.clutter_text.use_markup = false;
         this._translation.result.text = [spell, msg.out ?? msg.error ?? ''].filter(Boolean).join('\n');
+        this._translation.result.visible = true;
+    }
+
+    showSyntax(msg) {
+        this._translation.result.clutter_text.set_markup(syntaxMarkup(msg));
         this._translation.result.visible = true;
     }
 
@@ -112,6 +120,7 @@ class TrujamanIndicator extends PanelMenu.Button {
             label: 'Traducir (Ctrl+Enter)',
             minHeight: 90,
             width: 380,
+            extra: [['Sintaxis', () => this._parseEntry()]],
         };
         this._translation = this._tool(options, text => {
             this._translation.result.text = '…';
@@ -138,6 +147,16 @@ class TrujamanIndicator extends PanelMenu.Button {
             this._speller.result.visible = true;
             this._check(text);
         });
+    }
+
+    _parseEntry() {
+        const text = this._translation.entry.text.trim();
+        if (!text)
+            return;
+        this._translation.result.clutter_text.use_markup = false;
+        this._translation.result.text = '…';
+        this._translation.result.visible = true;
+        this._parse(text);
     }
 
     _applyFixed() {

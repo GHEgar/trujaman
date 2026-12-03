@@ -3,7 +3,7 @@ import shutil
 import subprocess
 import sys
 
-from trujaman import __version__, installer
+from trujaman import __version__, installer, syntax
 from trujaman.daemon import serve
 from trujaman.engine import ModelMissingError, install_model, installed_pairs
 from trujaman.engine.models import fetch_index
@@ -18,6 +18,9 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     install = commands.add_parser("install", help="install the GNOME extension, fonts and models")
     install.add_argument("--skip-models", action="store_true", help="do not download models")
+    install.add_argument(
+        "--syntax", action="store_true", help="also install spaCy and the English sentence parser"
+    )
     commands.add_parser("uninstall", help="remove the extension and fonts (models stay)")
     models = commands.add_parser("models", help="list or download translation models")
     models.add_argument("--install", action="store_true", help="download the en/es models")
@@ -36,11 +39,13 @@ def download_models() -> None:
         print(f"  {install_model(source, target, index)}")
 
 
-def command_install(skip_models: bool) -> int:
+def command_install(skip_models: bool, with_syntax: bool) -> int:
     print(f"extension: {installer.install_extension()}")
     print(f"fonts:     {installer.install_fonts()}")
     if not skip_models:
         download_models()
+    if with_syntax:
+        syntax.install()
     if installer.enable_extension():
         print("enable requested. Log out and back in if the icon does not show up.")
     else:
@@ -78,6 +83,8 @@ def command_doctor() -> int:
     ]
     for name, value, ok in checks:
         print(f"{'ok ' if ok else 'FIX'} {name}: {value}")
+    parser = syntax.MODEL if syntax.available() else "not installed (trujaman install --syntax)"
+    print(f"opt syntax: {parser}")
     return 0 if all(ok for _, _, ok in checks) else 1
 
 
@@ -88,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
             serve()
             return 0
         if args.command == "install":
-            return command_install(args.skip_models)
+            return command_install(args.skip_models, args.syntax)
         if args.command == "uninstall":
             for folder in installer.uninstall():
                 print(f"removed {folder}")
@@ -96,6 +103,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "models":
             return command_models(args.install)
         return command_doctor()
-    except (installer.InstallError, ModelMissingError, OSError, ValueError) as error:
+    except (
+        installer.InstallError,
+        ModelMissingError,
+        OSError,
+        ValueError,
+        subprocess.CalledProcessError,
+    ) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

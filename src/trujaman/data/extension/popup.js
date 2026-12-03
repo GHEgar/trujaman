@@ -3,16 +3,18 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {syntaxMarkup} from './syntax-view.js';
 
 export class Popup {
-    constructor(settings, path) {
+    constructor(settings, path, onSyntax) {
         this._settings = settings;
         this._path = path;
+        this._onSyntax = onSyntax;
         this._box = null;
         this._timer = 0;
     }
 
-    show(text, spell = '', move = false) {
+    show(text, spell = '', move = false, query = '') {
         if (!this._box)
             this._build();
         else if (move)
@@ -20,7 +22,20 @@ export class Popup {
         this._text.text = text;
         this._spell.text = spell;
         this._spell.visible = spell !== '';
+        this._query = query;
+        this._parse.label = 'Sintaxis';
+        this._parse.visible = query !== '';
+        this._syntax.visible = false;
         this._arm();
+    }
+
+    showSyntax(msg) {
+        if (!this._box)
+            return;
+        this._clearTimer();
+        this._parse.visible = false;
+        this._syntax.clutter_text.set_markup(syntaxMarkup(msg));
+        this._syntax.visible = true;
     }
 
     hide() {
@@ -38,10 +53,22 @@ export class Popup {
         const column = new St.BoxLayout({vertical: true, x_expand: true, style: 'spacing: 4px;'});
         this._spell = new St.Label({style: 'color: #ffd479;', visible: false});
         this._text = new St.Label();
-        for (const label of [this._spell, this._text]) {
+        this._syntax = new St.Label({visible: false, style: 'padding-top: 6px;'});
+        this._parse = new St.Button({
+            label: 'Sintaxis',
+            visible: false,
+            x_align: Clutter.ActorAlign.START,
+            style: 'padding: 2px 10px; border-radius: 99px; font-size: 9pt; background-color: rgba(255,255,255,0.12);',
+        });
+        this._parse.connect('clicked', () => {
+            this._parse.label = '…';
+            this._onSyntax(this._query);
+        });
+        for (const label of [this._spell, this._text, this._syntax]) {
             label.clutter_text.line_wrap = true;
             column.add_child(label);
         }
+        column.add_child(this._parse);
         this._box.add_child(column);
         if (s.get_boolean('close-button'))
             this._box.add_child(this._closeButton());

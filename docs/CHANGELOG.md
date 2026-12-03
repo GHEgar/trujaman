@@ -5,6 +5,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Agregado
+
+- Botón **Sintaxis** en la ventana junto al cursor (cuando el texto está en inglés) y en «Traducir
+  texto»: desglosa la oración por colores en sujeto, verbo, objeto, modo, lugar, tiempo y frecuencia,
+  y nombra el tiempo verbal («present perfect continuous», «future simple passive», imperativo,
+  modales). Solo inglés.
+- `trujaman install --syntax` instala spaCy y `en_core_web_sm` (sin PyTorch); también como extra
+  `trujaman[syntax]`. `trujaman doctor` indica si está instalado.
+
 ## [0.4.0] - 2026-12-03
 
 ### Agregado

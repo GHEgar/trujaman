@@ -40,6 +40,9 @@ icon for the last query, the switches, the **Traducir texto** box and the **Corr
 area (`Ctrl+Enter` runs either), plus **Guía rápida de inglés**, a cheat sheet for English word order
 (OSASCOMP for adjectives, S V O M P T for sentences).
 
+With `trujaman install --syntax`, English text gets a **Sintaxis** button that colors the sentence by
+role (subject, verb, object, manner, place, time) and names the tense.
+
 ## How it works
 
 ```
@@ -71,7 +74,7 @@ Open them from the menu (**Ajustes…**) or with `gnome-extensions prefs trujama
 
 | Command | What it does |
 |---|---|
-| `trujaman install [--skip-models]` | Installs the extension, fonts and models |
+| `trujaman install [--skip-models] [--syntax]` | Installs the extension, fonts and models; `--syntax` adds spaCy and the English parser |
 | `trujaman uninstall` | Removes the extension and fonts; models stay |
 | `trujaman models [--install]` | Lists or downloads the en/es models |
 | `trujaman doctor` | Checks the installation |
