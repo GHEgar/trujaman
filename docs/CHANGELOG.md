@@ -11,6 +11,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
   se cuenta en `~/.local/share/trujaman/words.json`. La ventana avisa «×3 — ya la habías buscado» y el
   menú lista las más consultadas con su traducción; se pueden borrar una a una o todas (con
   confirmación). Se apaga con «Guardar palabras difíciles» en los ajustes.
+- **Diccionario offline** para palabras sueltas y frases cortas, con Open English WordNet 2024 y el
+  wordnet español de OMW: hasta cuatro acepciones con categoría, definición, ejemplo y palabras en el
+  otro idioma. Una palabra en español muestra la definición en inglés y sus equivalentes en inglés (el
+  wordnet español no trae definiciones). Reconoce formas conjugadas en inglés (`ran` → `run`). Se
+  instala con `trujaman install --dictionary` (unos 125 MB; extra `trujaman[dictionary]`) y se apaga
+  con «Definiciones de palabras sueltas».
 
 ## [0.5.0] - 2026-12-03
 

@@ -6,6 +6,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {buildGuide} from './guide.js';
 import {syntaxMarkup} from './syntax-view.js';
+import {withSenses} from './senses-view.js';
 import {WordsMenu} from './words-menu.js';
 
 const SOURCES = [
@@ -63,8 +64,8 @@ class TrujamanIndicator extends PanelMenu.Button {
 
     showTranslation(msg) {
         const spell = (msg.spell ?? []).join('\n');
-        this._translation.result.clutter_text.use_markup = false;
-        this._translation.result.text = [spell, msg.out ?? msg.error ?? ''].filter(Boolean).join('\n');
+        const text = [spell, msg.out ?? msg.error ?? ''].filter(Boolean).join('\n');
+        this._translation.result.clutter_text.set_markup(withSenses(text, msg.senses));
         this._translation.result.visible = true;
     }
 

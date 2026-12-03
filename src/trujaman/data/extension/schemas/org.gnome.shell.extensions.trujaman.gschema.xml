@@ -47,5 +47,8 @@
         <key name="track-words" type="b">
             <default>true</default>
         </key>
+        <key name="define-words" type="b">
+            <default>true</default>
+        </key>
     </schema>
 </schemalist>

@@ -148,6 +148,7 @@ export default class Trujaman extends Extension {
             source: this._settings.get_string('source-lang'),
             spell: this._settings.get_boolean('spellcheck'),
             track: origin === 'popup' && this._settings.get_boolean('track-words'),
+            define: this._settings.get_boolean('define-words'),
         });
         if (!this._write(msg))
             this._fail('El motor se detuvo: cierra sesión o ejecuta «trujaman install»');
@@ -204,6 +205,7 @@ export default class Trujaman extends Extension {
                 spell: (msg.spell ?? []).join('\n'),
                 query: msg.from === 'en' ? this._query : '',
                 seen: msg.seen ?? 0,
+                senses: msg.senses ?? [],
             });
         const last = {text: this._query, from: msg.from, to: msg.to, out: msg.out, error: msg.error, spell: msg.spell};
         this._indicator.setLast(last);

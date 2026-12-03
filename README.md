@@ -43,6 +43,9 @@ area (`Ctrl+Enter` runs either), plus **Guía rápida de inglés**, a cheat shee
 Single words and short phrases you translate are counted as **Palabras difíciles**: the window tells
 you when you have looked one up before, and the menu lists the ones you look up most.
 
+With `trujaman install --dictionary` (about 125 MB, Open English WordNet), single words also get
+their senses: part of speech, definition, an example and the words in the other language.
+
 With `trujaman install --syntax`, English text gets a **Sintaxis** button that colors the sentence by
 role (subject, verb, object, manner, place, time) and names the tense.
 
@@ -77,7 +80,7 @@ Open them from the menu (**Ajustes…**) or with `gnome-extensions prefs trujama
 
 | Command | What it does |
 |---|---|
-| `trujaman install [--skip-models] [--syntax]` | Installs the extension, fonts and models; `--syntax` adds spaCy and the English parser |
+| `trujaman install [--skip-models] [--syntax] [--dictionary]` | Installs the extension, fonts and models; `--syntax` adds spaCy and the English parser, `--dictionary` the WordNet dictionary |
 | `trujaman uninstall` | Removes the extension and fonts; models stay |
 | `trujaman models [--install]` | Lists or downloads the en/es models |
 | `trujaman doctor` | Checks the installation |
@@ -113,4 +116,6 @@ Issues are welcome; please open one before a pull request.
 ## License
 
 AGPL-3.0-only © GHEgar. The bundled Spanish dictionary keeps its own licenses
-(`src/trujaman/data/dict/LICENSE-es.txt`) and the bundled Rotulo fonts are OFL-1.1.
+(`src/trujaman/data/dict/LICENSE-es.txt`) and the bundled Rotulo fonts are OFL-1.1. The optional
+dictionary is downloaded, not bundled: Open English WordNet is CC BY 4.0 and the OMW Spanish wordnet
+CC BY 3.0.

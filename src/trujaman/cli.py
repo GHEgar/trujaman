@@ -3,7 +3,7 @@ import shutil
 import subprocess
 import sys
 
-from trujaman import __version__, installer, syntax
+from trujaman import __version__, dictionary, installer, syntax
 from trujaman.daemon import serve
 from trujaman.engine import ModelMissingError, install_model, installed_pairs
 from trujaman.engine.models import fetch_index
@@ -20,6 +20,9 @@ def build_parser() -> argparse.ArgumentParser:
     install.add_argument("--skip-models", action="store_true", help="do not download models")
     install.add_argument(
         "--syntax", action="store_true", help="also install spaCy and the English sentence parser"
+    )
+    install.add_argument(
+        "--dictionary", action="store_true", help="also install the offline WordNet dictionary"
     )
     commands.add_parser("uninstall", help="remove the extension and fonts (models stay)")
     models = commands.add_parser("models", help="list or download translation models")
@@ -39,13 +42,15 @@ def download_models() -> None:
         print(f"  {install_model(source, target, index)}")
 
 
-def command_install(skip_models: bool, with_syntax: bool) -> int:
+def command_install(skip_models: bool, with_syntax: bool, with_dictionary: bool) -> int:
     print(f"extension: {installer.install_extension()}")
     print(f"fonts:     {installer.install_fonts()}")
     if not skip_models:
         download_models()
     if with_syntax:
         syntax.install()
+    if with_dictionary:
+        dictionary.install()
     if installer.enable_extension():
         print("enable requested. Log out and back in if the icon does not show up.")
     else:
@@ -85,6 +90,10 @@ def command_doctor() -> int:
         print(f"{'ok ' if ok else 'FIX'} {name}: {value}")
     parser = syntax.MODEL if syntax.available() else "not installed (trujaman install --syntax)"
     print(f"opt syntax: {parser}")
+    wordnet = dictionary.wordnet_dir() if dictionary.available() else "not installed"
+    print(
+        f"opt dictionary: {wordnet}{'' if dictionary.available() else ' (trujaman install --dictionary)'}"
+    )
     return 0 if all(ok for _, _, ok in checks) else 1
 
 
@@ -95,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
             serve()
             return 0
         if args.command == "install":
-            return command_install(args.skip_models, args.syntax)
+            return command_install(args.skip_models, args.syntax, args.dictionary)
         if args.command == "uninstall":
             for folder in installer.uninstall():
                 print(f"removed {folder}")

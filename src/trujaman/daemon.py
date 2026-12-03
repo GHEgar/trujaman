@@ -3,6 +3,7 @@ import sys
 from typing import Any, TextIO
 
 from trujaman.detect import detect
+from trujaman.dictionary import define
 from trujaman.engine import Translator
 from trujaman.spelling import BUDGET_SECONDS, MAX_LINES, correct
 from trujaman.syntax import SyntaxUnavailableError, analyze, as_dict
@@ -59,6 +60,10 @@ def handle(
         reply["out"] = translator.translate(text, source, target)
     except (RuntimeError, ValueError, OSError) as error:
         reply["error"] = str(error)
+    if message.get("define") and "out" in reply:
+        senses = define(message["text"], source)
+        if senses:
+            reply["senses"] = senses
     if book is not None and message.get("track") and "out" in reply:
         seen = book.record(message["text"], reply["out"], source)
         if seen is not None:

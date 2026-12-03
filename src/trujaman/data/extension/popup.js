@@ -4,6 +4,7 @@ import Gio from 'gi://Gio';
 import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {syntaxMarkup} from './syntax-view.js';
+import {sensesMarkup} from './senses-view.js';
 
 export class Popup {
     constructor(settings, path, onSyntax) {
@@ -14,7 +15,7 @@ export class Popup {
         this._timer = 0;
     }
 
-    show(text, {spell = '', move = false, query = '', seen = 0} = {}) {
+    show(text, {spell = '', move = false, query = '', seen = 0, senses = []} = {}) {
         if (!this._box)
             this._build();
         else if (move)
@@ -24,6 +25,8 @@ export class Popup {
         this._spell.visible = spell !== '';
         this._seen.text = seen > 1 ? `×${seen} — ya la habías buscado` : '';
         this._seen.visible = seen > 1;
+        this._senses.clutter_text.set_markup(sensesMarkup(senses));
+        this._senses.visible = senses.length > 0;
         this._query = query;
         this._parse.label = 'Sintaxis';
         this._parse.visible = query !== '';
@@ -56,6 +59,7 @@ export class Popup {
         this._spell = new St.Label({style: 'color: #ffd479;', visible: false});
         this._text = new St.Label();
         this._seen = new St.Label({visible: false, style: 'color: #ffd479; font-size: 9pt;'});
+        this._senses = new St.Label({visible: false, style: 'padding-top: 4px; font-size: 10pt;'});
         this._syntax = new St.Label({visible: false, style: 'padding-top: 6px;'});
         this._parse = new St.Button({
             label: 'Sintaxis',
@@ -67,7 +71,7 @@ export class Popup {
             this._parse.label = '…';
             this._onSyntax(this._query);
         });
-        for (const label of [this._spell, this._text, this._syntax]) {
+        for (const label of [this._spell, this._text, this._senses, this._syntax]) {
             label.clutter_text.line_wrap = true;
             column.add_child(label);
         }
