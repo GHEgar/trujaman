@@ -37,7 +37,8 @@ trujaman doctor      # checks Python, GNOME, the extension and the models
 
 Select any text with the mouse. After half a second the translation appears. Click the top-bar
 icon for the last query, the switches, the **Traducir texto** box and the **Corregir ortografía**
-area (`Ctrl+Enter` runs either).
+area (`Ctrl+Enter` runs either), plus **Guía rápida de inglés**, a cheat sheet for English word order
+(OSASCOMP for adjectives, S V O M P T for sentences).
 
 ## How it works
 

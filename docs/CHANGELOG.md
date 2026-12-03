@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+## [0.4.0] - 2026-12-03
+
 ### Agregado
 
 - «Guía rápida de inglés» en el menú: orden de adjetivos (OSASCOMP), orden de la oración
