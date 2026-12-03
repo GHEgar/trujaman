@@ -10,6 +10,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - «Guía rápida de inglés» en el menú: orden de adjetivos (OSASCOMP), orden de la oración
   (S V O M P T), sustantivo + sustantivo, preguntas y adverbios de frecuencia, con ejemplos.
 
+### Corregido
+
+- En «Traducir texto» y «Corregir ortografía» ya se puede escribir y pegar: la fila del menú le
+  quitaba el foco al área de texto al pasar el puntero, y el área grande solo aceptaba clics en su
+  línea central.
+
 ## [0.3.0] - 2026-12-01
 
 ### Cambiado

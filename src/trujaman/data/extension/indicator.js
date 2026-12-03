@@ -152,7 +152,7 @@ class TrujamanIndicator extends PanelMenu.Button {
 
     _tool({title, hint, label, minHeight, width, extra = []}, run) {
         const submenu = new PopupMenu.PopupSubMenuMenuItem(title);
-        const row = new PopupMenu.PopupBaseMenuItem({activate: false});
+        const row = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
         const column = new St.BoxLayout({
             vertical: true,
             x_expand: true,
@@ -162,9 +162,9 @@ class TrujamanIndicator extends PanelMenu.Button {
             hint_text: hint,
             can_focus: true,
             x_expand: true,
-            style: `min-height: ${minHeight}px;`,
         });
         const text = entry.clutter_text;
+        text.min_height = minHeight;
         text.single_line_mode = false;
         text.line_wrap = true;
         text.activatable = false;
