@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+## [0.5.0] - 2026-12-03
+
 ### Agregado
 
 - Botón **Sintaxis** en la ventana junto al cursor (cuando el texto está en inglés) y en «Traducir
