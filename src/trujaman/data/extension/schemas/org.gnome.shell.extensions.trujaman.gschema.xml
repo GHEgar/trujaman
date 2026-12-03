@@ -44,5 +44,8 @@
         <key name="show-popup" type="b">
             <default>true</default>
         </key>
+        <key name="track-words" type="b">
+            <default>true</default>
+        </key>
     </schema>
 </schemalist>

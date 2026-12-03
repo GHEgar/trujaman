@@ -6,6 +6,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {buildGuide} from './guide.js';
 import {syntaxMarkup} from './syntax-view.js';
+import {WordsMenu} from './words-menu.js';
 
 const SOURCES = [
     ['auto', 'Automático'],
@@ -16,7 +17,7 @@ const DIM = 'color: rgba(255,255,255,0.6); font-size: 9pt;';
 
 export const Indicator = GObject.registerClass(
 class TrujamanIndicator extends PanelMenu.Button {
-    _init(settings, {path, openPrefs, translate, check, parse}) {
+    _init(settings, {path, openPrefs, translate, check, parse, words, forget}) {
         super._init(0.0, 'Trujamán');
         this._settings = settings;
         this._path = path;
@@ -33,6 +34,11 @@ class TrujamanIndicator extends PanelMenu.Button {
         this._buildTranslator();
         this._buildSpeller();
         buildGuide(this.menu);
+        this._words = new WordsMenu(this.menu, {forget});
+        this.menu.connect('open-state-changed', (_menu, open) => {
+            if (open)
+                words();
+        });
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._addSwitch('Traducir al seleccionar', 'enabled');
         this._addSwitch('Ventana junto al cursor', 'show-popup');
@@ -60,6 +66,10 @@ class TrujamanIndicator extends PanelMenu.Button {
         this._translation.result.clutter_text.use_markup = false;
         this._translation.result.text = [spell, msg.out ?? msg.error ?? ''].filter(Boolean).join('\n');
         this._translation.result.visible = true;
+    }
+
+    showWords(list) {
+        this._words.update(list ?? []);
     }
 
     showSyntax(msg) {

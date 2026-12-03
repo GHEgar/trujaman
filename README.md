@@ -40,6 +40,9 @@ icon for the last query, the switches, the **Traducir texto** box and the **Corr
 area (`Ctrl+Enter` runs either), plus **Guía rápida de inglés**, a cheat sheet for English word order
 (OSASCOMP for adjectives, S V O M P T for sentences).
 
+Single words and short phrases you translate are counted as **Palabras difíciles**: the window tells
+you when you have looked one up before, and the menu lists the ones you look up most.
+
 With `trujaman install --syntax`, English text gets a **Sintaxis** button that colors the sentence by
 role (subject, verb, object, manner, place, time) and names the tense.
 

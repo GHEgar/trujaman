@@ -5,6 +5,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Agregado
+
+- **Palabras difíciles**: cada palabra o frase corta (hasta tres palabras) que traduces al seleccionar
+  se cuenta en `~/.local/share/trujaman/words.json`. La ventana avisa «×3 — ya la habías buscado» y el
+  menú lista las más consultadas con su traducción; se pueden borrar una a una o todas (con
+  confirmación). Se apaga con «Guardar palabras difíciles» en los ajustes.
+
 ## [0.5.0] - 2026-12-03
 
 ### Agregado

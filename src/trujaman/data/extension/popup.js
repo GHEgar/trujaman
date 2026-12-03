@@ -14,7 +14,7 @@ export class Popup {
         this._timer = 0;
     }
 
-    show(text, spell = '', move = false, query = '') {
+    show(text, {spell = '', move = false, query = '', seen = 0} = {}) {
         if (!this._box)
             this._build();
         else if (move)
@@ -22,6 +22,8 @@ export class Popup {
         this._text.text = text;
         this._spell.text = spell;
         this._spell.visible = spell !== '';
+        this._seen.text = seen > 1 ? `×${seen} — ya la habías buscado` : '';
+        this._seen.visible = seen > 1;
         this._query = query;
         this._parse.label = 'Sintaxis';
         this._parse.visible = query !== '';
@@ -53,6 +55,7 @@ export class Popup {
         const column = new St.BoxLayout({vertical: true, x_expand: true, style: 'spacing: 4px;'});
         this._spell = new St.Label({style: 'color: #ffd479;', visible: false});
         this._text = new St.Label();
+        this._seen = new St.Label({visible: false, style: 'color: #ffd479; font-size: 9pt;'});
         this._syntax = new St.Label({visible: false, style: 'padding-top: 6px;'});
         this._parse = new St.Button({
             label: 'Sintaxis',
@@ -68,6 +71,7 @@ export class Popup {
             label.clutter_text.line_wrap = true;
             column.add_child(label);
         }
+        column.add_child(this._seen);
         column.add_child(this._parse);
         this._box.add_child(column);
         if (s.get_boolean('close-button'))

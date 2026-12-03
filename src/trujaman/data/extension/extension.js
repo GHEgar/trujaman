@@ -24,6 +24,8 @@ export default class Trujaman extends Extension {
             translate: text => this._send(text, 'menu'),
             check: text => this._send(text, 'spell'),
             parse: text => this._send(text, 'menu-syntax'),
+            words: () => this._write({id: 0, mode: 'words'}),
+            forget: word => this._write({id: 0, mode: 'forget', word}),
         });
         Main.panel.addToStatusArea(this.uuid, this._indicator);
         this._startDaemon();
@@ -125,7 +127,7 @@ export default class Trujaman extends Extension {
         if (!this._stdin || !this._settings.get_boolean('enabled'))
             return;
         this._last = t;
-        this._showPopup('…', '', true);
+        this._showPopup('…', {move: true});
         this._send(t, 'popup');
     }
 
@@ -139,18 +141,27 @@ export default class Trujaman extends Extension {
         this._id++;
         this._query = text;
         this._origin = origin;
-        const msg = JSON.stringify({
+        const msg = {
             id: this._id,
             text,
             mode: MODES[origin] ?? 'translate',
             source: this._settings.get_string('source-lang'),
             spell: this._settings.get_boolean('spellcheck'),
-        }) + '\n';
+            track: origin === 'popup' && this._settings.get_boolean('track-words'),
+        });
+        if (!this._write(msg))
+            this._fail('El motor se detuvo: cierra sesión o ejecuta «trujaman install»');
+    }
+
+    _write(message) {
+        if (!this._stdin)
+            return false;
         try {
-            this._stdin.write_all(new TextEncoder().encode(msg), null);
+            this._stdin.write_all(new TextEncoder().encode(`${JSON.stringify(message)}\n`), null);
+            return true;
         } catch (e) {
             this._stdin = null;
-            this._fail('El motor se detuvo: cierra sesión o ejecuta «trujaman install»');
+            return false;
         }
     }
 
@@ -168,6 +179,10 @@ export default class Trujaman extends Extension {
     }
 
     _reply(msg) {
+        if (msg.mode === 'words') {
+            this._indicator.showWords(msg.words);
+            return;
+        }
         if (msg.id !== this._id)
             return;
         if (this._origin === 'spell') {
@@ -185,13 +200,17 @@ export default class Trujaman extends Extension {
         if (this._origin === 'menu')
             this._indicator.showTranslation(msg);
         else
-            this._showPopup(msg.out ?? msg.error ?? '', (msg.spell ?? []).join('\n'), false, msg.from === 'en' ? this._query : '');
+            this._showPopup(msg.out ?? msg.error ?? '', {
+                spell: (msg.spell ?? []).join('\n'),
+                query: msg.from === 'en' ? this._query : '',
+                seen: msg.seen ?? 0,
+            });
         const last = {text: this._query, from: msg.from, to: msg.to, out: msg.out, error: msg.error, spell: msg.spell};
         this._indicator.setLast(last);
     }
 
-    _showPopup(text, spell = '', move = false, query = '') {
+    _showPopup(text, options = {}) {
         if (this._settings.get_boolean('show-popup'))
-            this._popup.show(text, spell, move, query);
+            this._popup.show(text, options);
     }
 }

@@ -15,6 +15,7 @@ export default class TrujamanPrefs extends ExtensionPreferences {
             this._spin(settings, 'Espera tras seleccionar (ms)', 'delay-ms', 100, 3000, 100),
             this._spin(settings, 'Máximo de caracteres', 'max-chars', 20, 5000, 50),
             this._switch(settings, 'Corrección ortográfica en español', 'spellcheck'),
+            this._switch(settings, 'Guardar palabras difíciles', 'track-words'),
         ]));
         page.add(this._group('Ventana', [
             this._switch(settings, 'Mostrar ventana junto al cursor', 'show-popup'),
