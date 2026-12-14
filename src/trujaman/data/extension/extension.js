@@ -5,6 +5,7 @@ import Meta from 'gi://Meta';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Popup} from './popup.js';
+import {Actions} from './actions.js';
 import {Indicator} from './indicator.js';
 
 const SPELL_MAX = 5000;
@@ -16,7 +17,14 @@ export default class Trujaman extends Extension {
         this._last = '';
         this._timer = 0;
         this._settings = this.getSettings();
-        this._popup = new Popup(this._settings, this.path, text => this._send(text, 'syntax'));
+        this._actions = new Actions();
+        this._actions.start();
+        this._popup = new Popup(this._settings, this.path, this._actions, {
+            onSyntax: text => this._send(text, 'syntax'),
+            onSpent: () => {
+                this._last = '';
+            },
+        });
         this._cancel = new Gio.Cancellable();
         this._indicator = new Indicator(this._settings, {
             path: this.path,
@@ -40,6 +48,8 @@ export default class Trujaman extends Extension {
         this._selection.disconnect(this._ownerId);
         this._clearTimer();
         this._popup.hide();
+        this._actions.stop();
+        this._actions = null;
         this._indicator.destroy();
         this._indicator = null;
         this._cancel.cancel();
@@ -149,7 +159,7 @@ export default class Trujaman extends Extension {
             spell: this._settings.get_boolean('spellcheck'),
             track: origin === 'popup' && this._settings.get_boolean('track-words'),
             define: this._settings.get_boolean('define-words'),
-        });
+        };
         if (!this._write(msg))
             this._fail('El motor se detuvo: cierra sesión o ejecuta «trujaman install»');
     }
@@ -204,6 +214,7 @@ export default class Trujaman extends Extension {
             this._showPopup(msg.out ?? msg.error ?? '', {
                 spell: (msg.spell ?? []).join('\n'),
                 query: msg.from === 'en' ? this._query : '',
+                selected: this._query,
                 seen: msg.seen ?? 0,
                 senses: msg.senses ?? [],
             });

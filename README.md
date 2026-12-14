@@ -12,6 +12,11 @@ also get spelling corrections, and the menu has a big area to proofread a whole 
 no text ever leaves it. A top-bar icon keeps the last query, a quick-settings menu and a small
 translator with its own text area.
 
+The window has an action bar: **Copiar** copies the selection, **Cortar** and **Borrar** remove it
+from the app (only when the focus is in an editable field), and **Más** unfolds the dictionary
+senses. You can drag the window by any area that is not a button, and it stays while the pointer is
+over it.
+
 ## Install
 
 ```bash

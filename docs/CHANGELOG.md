@@ -5,6 +5,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Agregado
+
+- **Barra de acciones** en la ventana junto al cursor: **Copiar** pone el texto seleccionado en el
+  portapapeles (con aviso «Copiado»), **Cortar** y **Borrar** lo quitan de la app y solo aparecen
+  cuando el foco está en un campo editable (detectado por AT-SPI), y **Más** / **Menos** despliega las
+  acepciones del diccionario y el aviso «ya la habías buscado», que ahora empiezan plegados.
+- La ventana se puede **arrastrar** con el ratón desde cualquier zona que no sea un botón, sin salirse
+  del monitor; una vez movida ya no se oculta sola.
+- La ventana **no se oculta mientras el puntero está encima**; al salir vuelve a contar el tiempo.
+
 ## [0.6.0] - 2026-12-03
 
 ### Agregado
