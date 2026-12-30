@@ -149,7 +149,7 @@ export default class Trujaman extends Extension {
             spell: this._settings.get_boolean('spellcheck'),
             track: origin === 'popup' && this._settings.get_boolean('track-words'),
             define: this._settings.get_boolean('define-words'),
-        });
+        };
         if (!this._write(msg))
             this._fail('El motor se detuvo: cierra sesión o ejecuta «trujaman install»');
     }
