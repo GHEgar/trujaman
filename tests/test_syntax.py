@@ -1,3 +1,7 @@
+import importlib
+import subprocess
+import sys
+
 import pytest
 
 from trujaman import syntax
@@ -55,3 +59,20 @@ def test_daemon_replies_with_sentences() -> None:
 def test_spanish_is_refused() -> None:
     message = {"id": 4, "text": "yo quiero hablar con la gente", "mode": "syntax"}
     assert "error" in handle(message, Translator())
+
+
+def test_install_skips_the_download_when_the_model_is_present(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(syntax, "available", lambda: True)
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: pytest.fail("ran a command"))
+    syntax.install()
+
+
+def test_install_downloads_the_missing_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    commands: list[list[str]] = []
+    monkeypatch.setattr(syntax, "available", lambda: False)
+    monkeypatch.setattr(importlib, "import_module", lambda name: None)
+    monkeypatch.setattr(subprocess, "run", lambda command, check: commands.append(command))
+    syntax.install()
+    assert commands == [[sys.executable, "-m", "spacy", "download", syntax.MODEL]]

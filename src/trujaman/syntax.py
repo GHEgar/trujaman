@@ -147,6 +147,8 @@ def available() -> bool:
 
 
 def install() -> None:
+    if available():
+        return
     try:
         importlib.import_module("spacy")
     except ImportError:

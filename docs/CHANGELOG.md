@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Corregido
+
+- `trujaman install --syntax` ya no vuelve a descargar el modelo de inglés si está instalado. En entornos
+  sin `pip`, como los de `uv tool`, esa descarga fallaba y cortaba el resto de la instalación.
+
 ## [0.6.0] - 2026-12-03
 
 ### Agregado
