@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+## [0.6.1] - 2026-12-30
+
 ### Corregido
 
 - `trujaman install --syntax` ya no vuelve a descargar el modelo de inglés si está instalado. En entornos
