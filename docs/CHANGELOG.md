@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+## [0.6.2] - 2026-12-30
+
 ### Corregido
 
 - La extensión no cargaba en GNOME Shell por un error de sintaxis en `extension.js`. Las pruebas revisan
